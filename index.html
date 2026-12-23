@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Online-Sitzung</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob: data:; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<style>
+  :root { --bg:#f4f4f7; --card:#fff; --fg:#1d1d1f; --sub:#5f5f66; --acc:#0071e3; --btn:#e4e4e9; --line:#dcdce1; --bad:#b42318; }
+  * { box-sizing:border-box; } [hidden] { display:none !important; }
+  html, body { height:100%; } body { margin:0; display:flex; flex-direction:column; background:var(--bg); color:var(--fg); font:16px/1.45 -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+  .ico { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 20px; height:56px; flex:none; } header b { font-size:17px; } header small { color:var(--sub); font-size:14px; }
+  button { border:0; border-radius:99px; background:var(--btn); color:var(--fg); font:600 16px/1.2 -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif; padding:12px 24px; cursor:pointer; }
+  button:hover:not(:disabled) { filter:brightness(.96); } button.on { background:var(--acc); color:#fff; } button:disabled { opacity:.45; cursor:default; } button.link { background:none; color:var(--acc); font-weight:500; padding:8px 12px; }
+  :focus-visible { outline:3px solid var(--acc); outline-offset:2px; }
+  .step { flex:1; min-height:0; overflow:auto; display:flex; padding:0 20px 24px; } .step > .card { margin:auto; }
+  .card { background:var(--card); border-radius:22px; padding:28px; box-shadow:0 6px 30px rgba(0,0,0,.08); max-width:100%; } h1 { margin:0 0 4px; font-size:25px; line-height:1.25; } .card p { margin:0 0 14px; color:var(--sub); }
+  #s1 .card { display:grid; grid-template-columns:minmax(0, 400px) minmax(0, 430px); gap:30px; align-items:center; }
+  #prev { position:relative; aspect-ratio:4/3; border-radius:16px; overflow:hidden; background:#26282c; color:#fff; } video { width:100%; height:100%; object-fit:cover; display:block; } .spiegel { transform:scaleX(-1); }
+  .leer { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; text-align:center; padding:16px; color:#d6d8dc; } .leer .ico { width:38px; height:38px; }
+  .mk { position:absolute; left:0; right:0; bottom:14px; display:flex; justify-content:center; gap:10px; }
+  button.rb { width:46px; height:46px; padding:0; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; background:var(--btn); color:var(--bad); } button.rb.an { background:#d3e6fa; color:#005bb8; } .mk button.rb { background:#fff; }
+  label.lb { display:block; font-weight:600; font-size:14px; margin-bottom:6px; } input[type=text] { width:100%; border:1px solid transparent; border-radius:11px; background:#ececf0; color:var(--fg); font:inherit; padding:11px 14px; margin-bottom:14px; }
+  .ck { display:flex; gap:12px; margin-bottom:12px; font-size:14px; color:var(--sub); cursor:pointer; } .ck b { color:var(--fg); font-size:15px; } .ck input { flex:none; width:22px; height:22px; margin:1px 0 0; accent-color:var(--acc); }
+  details { font-size:14px; margin-bottom:16px; color:var(--sub); } summary { color:var(--acc); cursor:pointer; } details p { margin:8px 0 0; }
+  #btnJoin { width:100%; } .err { color:var(--bad) !important; font-size:14px; }
+  #s2 .card { width:850px; text-align:center; } .drei { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; margin:20px 0; } .drei > div { background:var(--bg); border-radius:16px; padding:18px 10px 14px; } .drei svg { height:104px; max-width:100%; display:block; margin:0 auto 8px; fill:none; stroke:var(--fg); stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; } .drei .a { stroke:var(--acc); } .drei b { display:block; } .drei span { font-size:15px; color:var(--sub); }
+  #s2 .hint { font-size:14.5px; margin:12px 0 0; } #btnDev { padding:13px 34px; }
+  #s3 { flex-direction:column; padding:0 14px 14px; overflow:hidden; } #bild { flex:1; min-height:0; position:relative; border-radius:18px; overflow:hidden; background:#26282c; } #vLeader { object-fit:contain; }
+  em { position:absolute; left:14px; bottom:12px; max-width:45%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; background:rgba(0,0,0,.55); color:#fff; font-style:normal; border-radius:8px; padding:4px 11px; font-size:14px; }
+  #self { position:absolute; right:16px; bottom:16px; width:min(220px, 26vw); aspect-ratio:16/10; border-radius:14px; overflow:hidden; background:#3a3d42; box-shadow:0 0 0 3px #fff, 0 6px 20px rgba(0,0,0,.35); } #self em { left:8px; bottom:8px; padding:2px 8px; font-size:12.5px; } #self .leer { padding:0; } #self .leer .ico { width:26px; height:26px; }
+  #note { position:absolute; left:50%; bottom:22px; transform:translateX(-50%); max-width:min(400px, 44%); background:#fff; color:var(--fg); border-radius:16px; padding:14px 22px; text-align:center; box-shadow:0 8px 30px rgba(0,0,0,.3); } #note b { display:block; font-size:17px; } #note span { font-size:15px; color:var(--sub); } #note button { margin-top:10px; padding:10px 22px; }
+  #bar { align-self:center; flex:none; display:flex; align-items:center; gap:12px; background:var(--card); border-radius:99px; padding:8px 12px; margin-top:12px; box-shadow:0 4px 18px rgba(0,0,0,.12); } #bar i { width:1px; height:24px; background:var(--line); } #bar label { display:flex; align-items:center; gap:10px; font-size:15px; cursor:pointer; white-space:nowrap; }
+  .tgl { appearance:none; -webkit-appearance:none; width:44px; height:26px; margin:0; border-radius:99px; background:#c9c9cf; position:relative; cursor:pointer; } .tgl::after { content:""; position:absolute; left:3px; top:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:transform .15s; } .tgl:checked { background:var(--acc); } .tgl:checked::after { transform:translateX(18px); }
+  button.rot { background:#c5281f; color:#fff; padding:11px 20px; white-space:nowrap; }
+  #btnRecState { font-size:14.5px; padding:8px 15px; white-space:nowrap; } #btnRecState.run { background:#fbe1df; color:#a3201a; } #btnRecState.run::before { content:""; display:inline-block; width:10px; height:10px; border-radius:50%; background:#c5281f; margin-right:8px; }
+  #s4 .card, #s0 .card { width:560px; text-align:center; padding:40px 34px; } #okIc { width:64px; height:64px; border-radius:50%; background:#dff3e4; color:#1f8a3b; font-size:32px; line-height:64px; margin:0 auto 16px; }
+  dialog { width:430px; max-width:92vw; border:0; border-radius:18px; padding:24px; color:var(--fg); box-shadow:0 24px 60px -12px rgba(0,0,0,.45); } dialog::backdrop { background:rgba(0,0,0,.35); } dialog h3 { margin:0 0 6px; font-size:20px; } dialog p { margin:0 0 18px; white-space:pre-line; color:var(--sub); } .dBtns { display:flex; justify-content:flex-end; gap:8px; } .dBtns button { padding:10px 20px; } button.danger { background:#c5281f; }
+  @media (max-width:1100px){ #note { bottom:auto; top:16px; max-width:80%; } }
+  @media (max-width:760px){ #s1 .card { grid-template-columns:1fr; gap:18px; } .drei { grid-template-columns:1fr; } .drei svg { height:76px; } #bar label span, #bar i { display:none; } }
+</style>
+</head>
+<body>
+<svg id="icons" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-graph" viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 5-8 4 5"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 000 8.4M16.2 7.8a6 6 0 010 8.4M4.9 4.9a10 10 0 000 14.2M19.1 4.9a10 10 0 010 14.2"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></symbol>
+  <symbol id="i-micoff" viewBox="0 0 24 24"><path d="M15 10V6a3 3 0 00-5.8-1M9 9v2a3 3 0 004.5 2.6M5 11a7 7 0 0010.5 6M19 11a7 7 0 01-.8 3.2M12 18v3M4 4l16 16"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3v9l-6-3"/></symbol>
+  <symbol id="i-camoff" viewBox="0 0 24 24"><path d="M10 6h3a2.5 2.5 0 012.5 2.5v2l6-3v9l-3-1.5M15.5 15.6A2.5 2.5 0 0113 18H5a2.5 2.5 0 01-2.5-2.5v-7A2.5 2.5 0 015 6M4 4l16 16"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0116 0"/></symbol>
+  <symbol id="i-view" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M13 5v14"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></symbol>
+</defs></svg>
+
+<header><b>Online-Sitzung</b><small id="stepLbl"></small><button id="btnRecState" type="button" hidden></button></header>
+
+<section class="step" id="s0" hidden><div class="card"><h1>Bitte am Computer öffnen</h1><p>Für die Sitzung brauchst du einen Computer (Windows oder Mac) mit Google Chrome oder Microsoft Edge. Nur dort lässt sich das Messgerät anschließen.</p><button id="btnCopyLink" type="button" class="on">Link kopieren</button></div></section>
+
+<section class="step" id="s1" hidden><div class="card">
+  <div id="prev"><video id="vPrev" class="spiegel" muted playsinline autoplay></video>
+    <div class="leer" id="prevOff"><svg class="ico" aria-hidden="true"><use href="#i-camoff"/></svg><span id="prevTxt">Prüfe hier vorher Bild und Ton</span><button id="btnTest" type="button" class="on">Kamera und Mikrofon einschalten</button></div>
+    <div class="mk" id="prevMk" hidden><button type="button" class="rb" data-mic></button><button type="button" class="rb" data-cam></button></div></div>
+  <div><h1>Willkommen zur Sitzung</h1><p>Dein Sitzungsleiter erwartet dich.</p>
+    <div id="codeBox" hidden><label class="lb" for="cCode">Sitzungscode</label><input type="text" id="cCode" autocomplete="off" placeholder="ABCD-EFGH"></div>
+    <label class="lb" for="cName">Dein Name</label><input type="text" id="cName" autocomplete="name" maxlength="40">
+    <label class="ck"><input type="checkbox" id="ckData"><span><b>Messwerte übertragen</b><br>Dein Messgerät schickt während der Sitzung Messwerte an deinen Sitzungsleiter. Die Auswertung sehen nur er und, falls vereinbart, ein Supervisor.</span></label>
+    <label class="ck"><input type="checkbox" id="ckRec"><span><b>Aufnahme erlauben</b> (freiwillig)<br>Ton und Messwerte dürfen aufgezeichnet werden, kein Video. Das kannst du jederzeit widerrufen.</span></label>
+    <details><summary>Mehr dazu</summary><p>Bild, Ton und Messwerte gehen verschlüsselt an deinen Sitzungsleiter. Für den Aufbau der Verbindung werden Vermittlungsdienste genutzt, die dabei technische Daten wie deine Internetadresse sehen. Eine Aufnahme liegt beim Sitzungsleiter; frage ihn, wie lange er sie aufbewahrt.</p></details>
+    <p class="err" id="joinErr" role="alert" hidden></p>
+    <button id="btnJoin" type="button" class="on" disabled>Weiter</button></div>
+</div></section>
+
+<section class="step" id="s2" hidden><div class="card"><h1>Jetzt noch das Messgerät anschließen</h1>
+  <div class="drei"><div><svg viewBox="0 0 120 80" aria-hidden="true"><rect x="12" y="16" width="52" height="38" rx="5"/><path d="M4 60h68l-6-6H10z"/><path class="a" d="M64 40h14c8 0 8 14 16 14"/><rect x="94" y="46" width="16" height="16" rx="4"/></svg><b>1. Kabel einstecken</b><span>Vom Messgerät in den Computer</span></div>
+  <div><svg viewBox="0 0 120 80" aria-hidden="true"><rect x="28" y="12" width="64" height="56" rx="10"/><path d="M42 40a18 18 0 0 1 36 0"/><path class="a" d="M60 40 52 27"/><circle class="a" cx="60" cy="55" r="5"/></svg><b>2. Messgerät einschalten</b><span>Es sollte kurz aufleuchten</span></div>
+  <div><svg viewBox="0 0 120 80" aria-hidden="true"><rect x="22" y="22" width="28" height="42" rx="6"/><rect x="70" y="22" width="28" height="42" rx="6"/><path class="a" d="M36 22c0-14 48-14 48 0"/></svg><b>3. Dosen bereitlegen</b><span>Eine für jede Hand</span></div></div>
+  <button id="btnDev" type="button" class="on">Messgerät verbinden</button><p class="hint">Im kleinen Fenster des Browsers das Messgerät anklicken (meist „FT232R USB UART“) und „Verbinden“ wählen.</p><p class="err" id="devErr" role="alert" hidden></p>
+  <button id="btnLater" type="button" class="link">Ich brauche Hilfe, erst zur Sitzung</button></div></section>
+
+<section class="step" id="s3" hidden>
+  <div id="bild"><video id="vLeader" playsinline autoplay></video><div class="leer" id="leadOff"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg><span id="leadTxt"></span></div><em id="lName" hidden></em>
+    <div id="note" role="status" hidden><b id="noteT"></b><span id="noteS"></span><br><button id="noteBtn" type="button" class="on" hidden>Messgerät verbinden</button></div>
+    <div id="self"><video id="vSelf" class="spiegel" muted playsinline autoplay></video><div class="leer" id="selfOff"><svg class="ico" aria-hidden="true"><use href="#i-camoff"/></svg></div><em>Du</em></div></div>
+  <div id="bar"><button type="button" class="rb" data-mic></button><button type="button" class="rb" data-cam></button><i></i><label><span>Eigenes Bild</span><input type="checkbox" role="switch" class="tgl" id="tgSelf" aria-label="Eigenes Bild" checked></label><i></i><button id="btnLeave" type="button" class="rot">Sitzung verlassen</button></div>
+</section>
+
+<section class="step" id="s4" hidden><div class="card"><div id="okIc" aria-hidden="true">✓</div><h1 id="endT">Die Sitzung ist beendet</h1><p id="endS">Kamera, Mikrofon und Messgerät sind getrennt. Du kannst das Messgerät ausschalten und das Fenster schließen.</p><button id="btnAgain" type="button">Noch einmal beitreten</button></div></section>
+
+<dialog id="dlgAsk" class="mid" aria-labelledby="askTitle" aria-describedby="askText">
+  <h3 id="askTitle"></h3><p id="askText"></p><input id="askInput" autocomplete="off" hidden>
+  <div class="dBtns"><button id="askAlt" type="button"></button><button id="askNo" type="button"></button><button id="askOk" type="button" class="on"></button></div>
+</dialog>
+
+
+<!-- nur für den gemeinsamen Geräte-Code -->
+<div hidden><button id="btnConnect"></button><button id="btnDisconnect"></button><span id="devInfo"></span></div>
+<script>
+const $ = id => document.getElementById(id);
+const st = { mode:"idle", model:"", version:"", lastLineAt:0, inputOk:false, lost:false }, S = { sensor:"L" }, live = { role:null };
+// Platzhalter für das, was es nur in der App des Sitzungsleiters gibt
+const meas = { cap:null }, diag = { bytes:0, nLines:0, nErr:0, baud:9600 }, dlog = () => {}, measCapture = () => {}, flashLed = () => {}, stopDemo = () => {}, stopPlayback = () => {}, stopWatching = () => {};
+const setStatus = t => { const e = $("devErr"); e.textContent = /nicht möglich|fehlgeschlagen/.test(t) ? "Das Messgerät ließ sich nicht verbinden. Bitte Kabel prüfen und noch einmal versuchen." : ""; e.hidden = !e.textContent; };
+// parse one protocol line "PNNNNSSFBBBB"
+function parseLine(line){
+  if (line.startsWith("V,MW")) { handleVersion(line); return null; }
+  // strict check of the whole line: type P/O and exactly 11 hex digits (parseInt alone would accept "EF3Z")
+  if (!/^[PO][0-9A-Fa-f]{11}$/.test(line)) return "err";
+  const t = line[0];
+  const d = line.slice(1);
+  const n = parseInt(d.slice(0,4),16), s2 = parseInt(d.slice(4,6),16),
+        f = parseInt(d.slice(6,7),16), b = parseInt(d.slice(7,11),16);
+  if ([n,s2,f,b].some(Number.isNaN)) return "err";
+  st.sensField = d.slice(4,6);
+  return { t, n, s: Math.max(0, Math.min(63, Math.trunc(s2/2))), f, b: b/10 };
+}
+
+function handleVersion(line){
+  const rest = line.slice(2);          // "MW2A,..."
+  st.model = rest.slice(2,4);
+  st.version = line;
+  $("devInfo").textContent = line;
+}
+
+
+// ---------- eigene Rückfragen und Hinweise (statt der grauen Browser-Meldungen) ----------
+// ask({ title, text, ok, alt, no, danger, input }) -> "ok" | "alt" | "no" (Esc = "no"); mit input: der Text oder null. Mehrere kommen nacheinander.
+let askQ = Promise.resolve();
+function ask(o){
+  const p = askQ.then(() => new Promise(res => {
+    const d = $("dlgAsk"), inp = $("askInput"); let r = "no";
+    $("askTitle").textContent = o.title; $("askText").textContent = o.text || ""; inp.hidden = !o.input; inp.value = "";
+    const label = { askOk:o.ok || "OK", askAlt:o.alt, askNo:o.no === undefined ? "Abbrechen" : o.no };
+    for (const [id, k] of [["askOk", "ok"], ["askAlt", "alt"], ["askNo", "no"]]){ const b = $(id); b.hidden = !label[id]; b.textContent = label[id] || ""; b.onclick = () => { r = k; d.close(); }; }
+    inp.onkeydown = e => { if (e.key === "Enter"){ e.preventDefault(); $("askOk").click(); } };
+    $("askOk").classList.toggle("danger", !!o.danger);
+    d.onclose = () => { d.onclose = null; res(o.input ? (r === "ok" ? inp.value : null) : r); };
+    d.showModal(); (o.input ? inp : o.danger ? $("askNo") : $("askOk")).focus();
+  }));
+  askQ = p.catch(() => {}); return p;
+}
+const tell = (title, text) => ask({ title, text, ok:"Verstanden", no:null });
+const yes = async o => await ask(o) === "ok";
+
+
+let port = null, reader = null, writer = null, readLoopDone = null;
+const enc = new TextEncoder();
+async function send(cmd){ dlog(">> " + cmd); if (writer) await writer.write(enc.encode(cmd + "\r")); }
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+let lineBuf = "", versionWaiter = null, linesThisFrame = 0;
+let rawChunkLog = 0, rxCounter = 0, lineBad = false;   // rxCounter: running number of every received meter line
+function onText(txt){
+  diag.bytes += txt.length;
+  if (rawChunkLog < 30){ rawChunkLog++; dlog("RAW " + JSON.stringify(txt) + "  hex: " + [...txt].map(c=>c.charCodeAt(0).toString(16).padStart(2,"0")).join(" ")); }
+  for (const ch of txt){
+    if (ch === "\r" || ch === "\n"){
+      const line = lineBuf, bad = lineBad; lineBuf = ""; lineBad = false;
+      if (!line) continue;
+      if (!bad && line.startsWith("V,MW") && versionWaiter){ handleVersion(line); versionWaiter(line); versionWaiter = null; continue; }
+      if (st.mode !== "live") continue;
+      // lines with unexpected characters or overlength are corrupt; they are kept (escaped) as error lines
+      const r = bad ? "err" : parseLine(line);
+      rxCounter++;
+      measCapture(line, r, rxCounter);
+      diag.nLines++; if (diag.nLines <= 60 || diag.nLines % 50 === 0 || r === "err") dlog("<< " + line + (r === "err" ? "   [nicht erkannt]" : ""));
+      if (r === "err"){ diag.nErr++; st.inputOk = false; flashLed("lag", 300); continue; }
+      if (r){ linesThisFrame++; st.inputOk = true; st.lastLineAt = performance.now(); applySample(r); }
+    } else {
+      const printable = ch >= " " && ch <= "~";
+      if (!printable) lineBad = true;
+      if (lineBuf.length < 64) lineBuf += printable ? ch : "\\x" + ch.charCodeAt(0).toString(16).padStart(2, "0");
+      else { if (!lineBad) lineBuf += "…"; lineBad = true; }   // overlength: keep the beginning, mark corrupt
+    }
+  }
+}
+
+async function connect(){
+  if (live.role === "viewer") stopWatching(true);
+  if (!("serial" in navigator)){
+    tell("Dieser Browser kann das Messgerät nicht ansprechen", "Bitte die App in Google Chrome oder Microsoft Edge öffnen.");
+    return;
+  }
+  let p;
+  try { p = await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x0403 }] }); }
+  catch(e){
+    if (e && e.name === "NotFoundError") return;   // Auswahl abgebrochen: nicht noch einmal fragen
+    try { p = await navigator.serial.requestPort(); } catch(_){ return; }
+  }
+  userDisconnected = false;
+  return startPort(p, false);
+}
+// Automatisch verbinden: Hat der Browser das Gerät schon einmal freigegeben (nach dem ersten Klick auf „Mit Gerät verbinden“),
+// verbindet sich die App beim Öffnen der Seite und beim Einstecken von selbst. Nach „Messgerät freigeben“ erst wieder, wenn man selbst verbindet oder die Seite neu lädt.
+let userDisconnected = false;
+async function autoConnect(){
+  if (!("serial" in navigator) || st.mode !== "idle" || port || live.role || userDisconnected) return;
+  try {
+    const ps = (await navigator.serial.getPorts()).filter(x => x.getInfo().usbVendorId === 0x0403);
+    if (ps.length === 1) await startPort(ps[0], true);
+  } catch(_){}
+}
+async function startPort(p, auto){
+  if (port || st.mode === "live") return;
+  if (auto && (st.mode !== "idle" || live.role || userDisconnected)) return;   // Lage hat sich seit der Suche geändert
+  port = p;
+  try {
+    rawChunkLog = 0; dlog("Port öffnen, Baud " + diag.baud + " · " + JSON.stringify(port.getInfo()) + (auto ? " (automatisch)" : ""));
+    await port.open({ baudRate:diag.baud, dataBits:8, stopBits:1, parity:"none", flowControl:"none", bufferSize:4096 });
+  } catch(e){
+    port = null;
+    if (auto) setStatus("Automatisch verbinden nicht möglich (" + e.message + ") – bitte „Mit Gerät verbinden“ drücken");
+    else tell("Das Messgerät lässt sich nicht öffnen", "Vielleicht benutzt es gerade ein anderes Programm oder Fenster.\n" + e.message);
+    return;
+  }
+  try {
+    writer = port.writable.getWriter();
+    const decoder = new TextDecoderStream();
+    readLoopDone = port.readable.pipeTo(decoder.writable).catch(()=>{});
+    reader = decoder.readable.getReader();
+    const rd = reader, n0 = diag.nLines;
+    (async () => {
+      try { while (true){ const {value, done} = await rd.read(); if (done) break; if (value) onText(value); } } catch(e){}
+      if (!closing && port === p){ await disconnect("Verbindung zum Gerät verloren"); if (diag.nLines > n0) setTimeout(autoConnect, 1500); }   // Lesen endet von selbst: sauber trennen; kamen schon Werte, einmal neu versuchen
+    })();
+
+    stopDemo(); stopPlayback();
+    setStatus("Suche Hardware…");
+    // forget everything about a previously connected meter before asking the new one
+    st.version = ""; st.model = ""; lineBuf = ""; lineBad = false; $("devInfo").textContent = "–";
+    await send("Q"); await sleep(150);
+    const vers = await new Promise(res => { versionWaiter = res; send("V"); setTimeout(() => res(null), 1500); });
+    versionWaiter = null;
+    if (port !== p) return;   // während des Aufbaus abgezogen oder getrennt
+    await startStream();
+    if (port !== p) return;
+    st.mode = "live"; st.centre = null; st.lastLineAt = performance.now();   // ab jetzt müssen Werte kommen, sonst warnt das Zifferblatt
+    setStatus("");
+    $("btnConnect").disabled = true; $("btnDisconnect").disabled = false;
+  } catch(e){
+    if (port === p) await disconnect("Verbinden fehlgeschlagen: " + (e.message || e));   // alles wieder freigeben
+  }
+}
+
+async function startStream(){   // Datenstrom je nach Modell (aus der Versionsantwort)
+  if (st.model === "31"){ await send(S.sensor === "R" ? "SR" : "SL"); await sleep(50); await send("U"); await sleep(50); await send("R"); }
+  else if (st.model === "3A"){ await send("U"); await sleep(50); await send("R"); }
+  else await send("U");
+}
+// Messgerät bei steckendem Kabel aus- und wieder eingeschaltet: es wartet dann auf einen neuen Startbefehl. Nicht während einer Messung im Mess-Assistenten.
+setInterval(async () => {
+  if (st.mode !== "live" || !writer || closing || meas.cap || performance.now() - st.lastLineAt < 2500) return;
+  try { await send("V"); await sleep(150); if (st.mode === "live" && writer && !meas.cap) await startStream(); } catch(_){}
+}, 3000);
+
+let closing = false;
+async function disconnect(msg){
+  closing = true;
+  if (typeof meas !== "undefined" && meas.cap) measFinish("connection-lost");
+  st.mode = "idle";
+  try { if (reader){ await reader.cancel(); reader.releaseLock(); } } catch(e){}
+  try { if (writer){ writer.releaseLock(); } } catch(e){}
+  try { await readLoopDone; } catch(e){}
+  try { if (port) await port.close(); } catch(e){}
+  port = reader = writer = null;
+  $("btnConnect").disabled = false; $("btnDisconnect").disabled = true;
+  st.lost = msg === "Gerät wurde getrennt" || msg === "Verbindung zum Gerät verloren";
+  setStatus(typeof msg === "string" ? msg : "");
+  closing = false;
+}
+if ("serial" in navigator){
+  navigator.serial.addEventListener("disconnect", e => { if (port && (e.target === port || e.port === port)) disconnect("Gerät wurde getrennt"); });   // nur unser Gerät, auch während des Aufbaus
+  navigator.serial.addEventListener("connect", () => setTimeout(autoConnect, 800));   // Kabel eingesteckt
+  setTimeout(autoConnect, 600);                                                        // Seite geöffnet
+}
+
+
+const LIVE_PREFIX = "sitzung-live-";
+const CODE_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const ICE = { iceServers:[ { urls:"stun:stun.l.google.com:19302" }, { urls:"stun:stun1.l.google.com:19302" } ] };
+
+function loadScript(src, integrity){ return new Promise((res, rej) => {
+  const s = document.createElement("script"); s.src = src;
+  if (integrity){ s.integrity = integrity; s.crossOrigin = "anonymous"; }
+  s.onload = res; s.onerror = () => { s.remove(); rej(new Error("Konnte Bibliothek nicht laden (Internet?)")); }; document.head.appendChild(s); }); }
+
+const LIBS = {
+  peer:{ local:"lib/peerjs.min.js", cdn:"https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js", sri:"sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR" },
+};
+const loadLib = l => loadScript(l.local).catch(() => loadScript(l.cdn, l.sri));
+const loadPeer = () => window.Peer ? Promise.resolve() : loadLib(LIBS.peer);
+
+async function checkNumber(conn){
+  const pc = conn.peerConnection; if (!pc || !pc.localDescription || !pc.remoteDescription) return "";
+  const fp = sdp => ((sdp.match(/a=fingerprint:\S+ ([0-9A-Fa-f:]+)/) || [])[1] || "").toUpperCase();
+  const both = [fp(pc.localDescription.sdp), fp(pc.remoteDescription.sdp)].sort().join("|");
+  if (!both.replace("|","")) return "";
+  const h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(both)));
+  return String(((h[0] << 16) | (h[1] << 8) | h[2]) % 10000).padStart(4, "0");
+}
+
+const ico = n => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+// ---------- Schritte ----------
+let cur = 1;
+function step(n){ cur = n; for (let i = 0; i < 5; i++) $("s" + i).hidden = i !== n; $("stepLbl").textContent = n === 1 ? "Schritt 1 von 2" : n === 2 ? "Schritt 2 von 2" : ""; ui(); }
+const store = { get(k){ try { return sessionStorage.getItem("sitz-" + k) || ""; } catch(_){ return ""; } }, set(k, v){ try { sessionStorage.setItem("sitz-" + k, v); } catch(_){} }, clear(){ try { for (const k of ["token", "code", "data", "rec"]) sessionStorage.removeItem("sitz-" + k); } catch(_){} } };
+
+// ---------- Kamera und Mikrofon ----------
+let myStream = null, wantMic = true, wantCam = true, mediaBusy = Promise.resolve(), call = null;
+const tracks = k => myStream ? myStream[k === "a" ? "getAudioTracks" : "getVideoTracks"]().filter(t => t.readyState === "live") : [];
+function media(){ mediaBusy = mediaBusy.then(doMedia, doMedia); return mediaBusy; }
+async function doMedia(){   // holt, was fehlt, gibt frei, was aus ist; die Verbindung bekommt nur dann ein neues Bild, wenn sich etwas geändert hat
+  if (cur === 4 || cur === 0) return stopMedia();
+  const needA = wantMic && !tracks("a").length, needV = wantCam && !tracks("v").length; let changed = false;
+  for (const t of tracks("a")) t.enabled = wantMic;
+  if (!wantCam) for (const t of tracks("v")){ t.stop(); myStream.removeTrack(t); changed = true; }
+  for (const [need, c] of [[needA, { audio:{ echoCancellation:true, noiseSuppression:true, autoGainControl:true } }], [needV, { video:{ width:{ ideal:640 }, height:{ ideal:480 }, frameRate:{ ideal:24, max:30 }, facingMode:"user" } }]]) if (need)
+    try { const s = await navigator.mediaDevices.getUserMedia(c); if (cur === 4){ s.getTracks().forEach(t => t.stop()); return; } if (!myStream) myStream = new MediaStream(); s.getTracks().forEach(t => myStream.addTrack(t)); changed = true; }
+    catch(e){ if (c.audio) wantMic = false; else wantCam = false; $("prevTxt").textContent = "Kamera oder Mikrofon sind nicht freigegeben. Klicke links neben der Internetadresse auf das Symbol und erlaube sie."; }
+  if (changed){ const v = tracks("v").length ? new MediaStream(tracks("v")) : null; for (const id of ["vPrev", "vSelf"]) $(id).srcObject = v; callLeader(); }
+  ui();
+}
+function stopMedia(){ if (myStream) myStream.getTracks().forEach(t => t.stop()); myStream = null; for (const id of ["vPrev", "vSelf"]) $(id).srcObject = null; }
+function callLeader(){
+  if (!ready || !peer) return; if (call) try { call.close(); } catch(_){}
+  call = myStream && myStream.getTracks().length ? peer.call(LIVE_PREFIX + code.toLowerCase(), myStream) : null;
+}
+for (const b of document.querySelectorAll("[data-mic]")) b.onclick = () => { wantMic = !(wantMic && tracks("a").length); media(); };
+for (const b of document.querySelectorAll("[data-cam]")) b.onclick = () => { wantCam = !(wantCam && tracks("v").length); media(); };
+$("btnTest").onclick = () => { wantMic = wantCam = true; media(); };
+
+// ---------- Messwerte: jeder Wert bekommt eine Nummer und die Uhrzeit dieses Rechners und bleibt gespeichert, bis der Sitzungsleiter den Empfang bestätigt ----------
+const sid = Array.from(crypto.getRandomValues(new Uint8Array(8)), x => x.toString(16).padStart(2, "0")).join("");
+let buf = [], seq = 0, sentQ = 0;
+function applySample(s){   // wird vom Geräte-Code für jede gültige Zeile aufgerufen
+  if (!token || cur === 4) return;   // vor dem Zulassen und nach dem Ende wird nichts gesammelt
+  buf.push([++seq, Math.round(performance.now()*10)/10, s.t, s.n, s.s, s.f, s.b]);
+  if (buf.length > 44000) buf.splice(0, 4000);   // rund 10 Minuten
+  pump();
+}
+function pump(){
+  if (!ready || !conn || !conn.open) return;
+  let i = buf.length; while (i > 0 && buf[i - 1][0] > sentQ) i--;
+  while (i < buf.length){ if ((conn.dataChannel?.bufferedAmount || 0) > 200000) return; const part = buf.slice(i, i + 100); try { conn.send({ k:"s", a:part }); } catch(_){ return; } i += part.length; sentQ = part[part.length - 1][0]; }
+}
+setInterval(pump, 200);
+
+// ---------- Verbindung zum Sitzungsleiter; reißt sie ab, wird sie von selbst wiederhergestellt ----------
+let peer = null, conn = null, code = "", token = "", ready = false, gen = 0, lastRx = 0, tryT = 0, waitTxt = "", chk = "", leader = "", recOn = false, recOk = false, lead = { a:false, v:false };
+const say = m => { if (conn && conn.open) try { conn.send(m); } catch(_){} };
+function drop(){ gen++; ready = false; clearTimeout(tryT); for (const x of [call, conn, peer]) if (x) try { (x === peer ? x.destroy() : x.close()); } catch(_){} call = conn = peer = null; }
+function again(ms){ if (cur === 4) return; drop(); tryT = setTimeout(dial, ms); ui(); }
+async function dial(){
+  drop(); const g = gen; if (cur === 4) return;
+  try { await loadPeer(); } catch(_){ if (g === gen) again(3000); return; } if (g !== gen) return;
+  lastRx = performance.now(); peer = new Peer(undefined, { config:ICE, debug:0 });
+  peer.on("error", e => { if (g !== gen) return; waitTxt = e.type === "peer-unavailable" && !token ? "Dein Sitzungsleiter ist noch nicht da. Es geht von selbst weiter, sobald er die Sitzung öffnet." : ""; if (!ready) again(4000); });
+  peer.on("open", () => {
+    if (g !== gen) return; const c = conn = peer.connect(LIVE_PREFIX + code.toLowerCase(), { reliable:true, serialization:"json", metadata:{ role:"client", name:$("cName").value.trim() } });
+    c.on("open", async () => { if (g !== gen) return; lastRx = performance.now(); waitTxt = ""; dev = devNow(); say({ k:"hello", token, sid, rec:recOk, dev }); chk = await checkNumber(c); if (!chk){ await sleep(500); chk = await checkNumber(c); } ui(); });
+    c.on("data", m => { if (g === gen) onLeader(m); }); c.on("close", () => { if (g === gen) again(1000); });
+  });
+  peer.on("call", k => {
+    if (g !== gen || k.peer !== LIVE_PREFIX + code.toLowerCase()){ try { k.close(); } catch(_){} return; }
+    let mine = null; k.answer();
+    k.on("stream", s => { mine = s; const v = $("vLeader"); v.srcObject = s; v.play().catch(() => {}); ui(); });
+    k.on("close", () => { if (mine && $("vLeader").srcObject === mine) $("vLeader").srcObject = null; ui(); });
+  });
+}
+function onLeader(m){
+  if (!m || typeof m !== "object") return; lastRx = performance.now();
+  if (m.k === "welcome"){
+    const first = !token; token = String(m.token || ""); leader = String(m.name || "").slice(0, 40); store.set("token", token); store.set("code", code);
+    const q = Number.isSafeInteger(m.q) ? m.q : -1; if (first) buf = []; else buf = buf.filter(r => r[0] > q); sentQ = first ? seq : Math.max(0, q);
+    ready = true; callLeader(); pump();
+  } else if (m.k === "ack"){ if (Number.isSafeInteger(m.q)){ let i = 0; while (i < buf.length && buf[i][0] <= m.q) i++; if (i) buf.splice(0, i); } return; }
+  else if (m.k === "media") lead = { a:!!m.a, v:!!m.v };
+  else if (m.k === "rec") recOn = m.on === true;
+  else if (m.k === "bye") return end(m.why === "busy" ? "Die Sitzung ist gerade belegt" : m.why === "locked" ? "Diese Sitzung ist nicht offen" : "", m.why ? "Bitte frage deinen Sitzungsleiter nach dem richtigen Link." : "");
+  ui();
+}
+let dev = "none";
+const devNow = () => st.mode === "live" ? (performance.now() - st.lastLineAt > 2500 ? "off" : "on") : st.lost ? "lost" : "none";
+setInterval(() => {
+  const d = devNow(); if (d !== dev){ dev = d; say({ k:"dev", s:d }); }
+  if (cur === 2 && d === "on") step(3);
+  if (conn && conn.open && performance.now() - lastRx > (token ? 6000 : 60000)) again(500);
+  if (peer && !conn?.open && performance.now() - lastRx > 15000) again(500);
+  ui();
+}, 300);
+setInterval(() => say({ k:"hb" }), 2000);
+
+async function end(title, text){
+  if (cur === 4) return; if (!title) say({ k:"bye" });
+  $("endT").textContent = title || "Die Sitzung ist beendet"; $("okIc").hidden = !!title; if (text) $("endS").textContent = text;
+  step(4); setTimeout(drop, 300); stopMedia(); buf = []; token = ""; recOn = false; $("vLeader").srcObject = null; store.clear(); userDisconnected = true; if ($("dlgAsk").open) $("dlgAsk").close(); await disconnect(); ui();
+}
+
+// ---------- Anzeige ----------
+const put = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; };
+function ui(){
+  const a = wantMic && !!tracks("a").length, v = wantCam && !!tracks("v").length;
+  for (const [sel, on, i, t] of [["[data-mic]", a, "mic", "Mikrofon"], ["[data-cam]", v, "cam", "Kamera"]]) for (const b of document.querySelectorAll(sel)) if (b.dataset.on !== String(on)){ b.dataset.on = on; b.innerHTML = ico(on ? i : i + "off"); b.classList.toggle("an", on); b.title = `${t} ist ${on ? "an" : "aus"} – klicken zum Umschalten`; b.setAttribute("aria-label", b.title); }
+  $("prevOff").hidden = v; $("btnTest").hidden = a; if (a && !v) put("prevTxt", "Kamera ist aus"); $("prevMk").hidden = !a && !v; $("selfOff").hidden = v; $("self").hidden = !$("tgSelf").checked;
+  const c = $("cCode").value.toUpperCase().replace(/[^A-Z0-9]/g, ""); $("btnJoin").disabled = !$("ckData").checked || !$("cName").value.trim() || !(code || c.length === 8);
+  if (cur !== 3){ $("btnRecState").hidden = true; return; }
+  const bild = !!$("vLeader").srcObject && lead.v, weg = !!token && !ready;
+  $("leadOff").hidden = bild; put("leadTxt", weg ? "" : !token ? waitTxt || (chk ? "Dein Sitzungsleiter lässt dich gleich herein. Prüfcode: " + chk : "Verbinde …") : `${leader} hat die Kamera aus`);
+  put("lName", leader); $("lName").hidden = !token;
+  const n = weg ? ["Verbindung unterbrochen", "Sie wird von selbst wiederhergestellt."] : !token || dev === "on" ? null
+    : dev === "lost" ? ["Bitte das Kabel am Messgerät prüfen", "Sobald es steckt, geht es von selbst weiter."] : dev === "off" ? ["Bitte das Messgerät einschalten", "Danach geht es von selbst weiter."] : ["Messgerät noch nicht verbunden", "Kabel einstecken, einschalten, dann hier klicken."];
+  $("note").hidden = !n; if (n){ put("noteT", n[0]); put("noteS", n[1]); } $("noteBtn").hidden = weg || dev !== "none";
+  const r = $("btnRecState"); r.hidden = !token; put("btnRecState", recOn ? "Aufnahme läuft" : recOk ? "Aufnahme erlaubt" : "Aufnahme erlauben"); r.classList.toggle("run", recOn); r.title = recOk ? "Klicken, um die Erlaubnis zurückzunehmen" : "";
+}
+$("btnRecState").onclick = async () => {
+  if (recOk){ if (!await yes({ title:recOn ? "Aufnahme beenden?" : "Erlaubnis zurücknehmen?", text:"Dein Sitzungsleiter kann dann nicht mehr aufnehmen. Die Sitzung geht weiter.", ok:recOn ? "Aufnahme beenden" : "Zurücknehmen" })) return; recOk = false; }
+  else { if (!await yes({ title:"Aufnahme erlauben?", text:"Ton und Messwerte dürfen dann aufgezeichnet werden, kein Video. Das kannst du jederzeit widerrufen.", ok:"Erlauben" })) return; recOk = true; }
+  store.set("rec", recOk ? "1" : ""); say({ k:"consent", rec:recOk }); ui();
+};
+$("btnJoin").onclick = async () => {
+  if (!code) code = $("cCode").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  recOk = $("ckRec").checked; store.set("rec", recOk ? "1" : ""); store.set("data", "1"); store.set("name", $("cName").value.trim());
+  $("btnJoin").disabled = true; await media(); if (cur !== 1) return;
+  if (store.get("code") === code) token = store.get("token");   // Seite in der laufenden Sitzung neu geladen: ohne neue Freigabe zurück
+  step(devNow() === "on" ? 3 : 2); dial();
+};
+$("btnDev").onclick = $("noteBtn").onclick = () => connect();
+$("btnLater").onclick = () => step(3);
+$("btnLeave").onclick = async () => { if (await yes({ title:"Sitzung verlassen?", text:"Kamera, Mikrofon und Messgerät werden getrennt.", ok:"Verlassen", no:"Bleiben" })) end(); };
+$("btnAgain").onclick = () => location.reload();
+$("btnCopyLink").onclick = async () => { try { await navigator.clipboard.writeText(location.href); put("btnCopyLink", "Kopiert ✓"); } catch(_){} };
+for (const id of ["cName", "cCode", "ckData", "ckRec", "tgSelf"]) $(id).addEventListener("input", ui);
+addEventListener("beforeunload", e => { if (cur === 3 && token){ e.preventDefault(); e.returnValue = ""; } });
+{ const m = location.hash.match(/^#s-([A-Za-z0-9]{8})$/); if (m) code = m[1].toUpperCase(); $("codeBox").hidden = !!m; $("cName").value = store.get("name");
+  if (code && store.get("code") === code && store.get("data")){ $("ckData").checked = true; $("ckRec").checked = !!store.get("rec"); } }   // eigene Haken aus derselben laufenden Sitzung
+step("serial" in navigator ? 1 : 0);
+</script>
+</body>
+</html>
